@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #6dd5fa, #2980b9);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .weather-card {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      width: 320px;
+    }
+
+    input {
+      padding: 10px;
+      width: 80%;
+      border-radius: 5px;
+      border: none;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 5px;
+    }
+
+    #output {
+      margin-top: 20px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    #coords {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="weather-card">
+    <h2>🌤 Weather App</h2>
+
+    <button onclick="getCurrentLocation()">📍 Use Current Location</button>
+
+    <div id="coords"></div>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const apiKey = "299ee63706c2eeb039c9221d8ead0c6b"; // Replace with real API Key
+
+    async function getWeather(city = null, lat = null, lon = null) {
+      let url = "";
+
+      if (city) {
+        url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+      } else if (lat && lon) {
+        url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+      }
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.cod !== 200) {
+          document.getElementById("output").innerHTML = "❌ Invalid City Name!";
+          return;
+        }
+
+        document.getElementById("output").innerHTML = `
+          <strong>${data.name}</strong><br>
+          🌡 Temp: ${data.main.temp} °C <br>
+          💧 Humidity: ${data.main.humidity}% <br>
+          🌬 Wind: ${data.wind.speed} m/s <br>
+          ☁️ Condition: ${data.weather[0].description}
+        `;
+      } catch {
+        document.getElementById("output").innerHTML = "⚠️ Failed to fetch data!";
+      }
+    }
+
+    function getCurrentLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+
+          document.getElementById("coords").innerHTML = 
+            `📍 Latitude: ${lat.toFixed(5)}, Longitude: ${lon.toFixed(5)}`;
+
+          getWeather(null, lat, lon);
+        });
+      } else {
+        alert("Geolocation is not supported by your browser.");
+      }
+    }
+  </script>
+</body>
+</html>
